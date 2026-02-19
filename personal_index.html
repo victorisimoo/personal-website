@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --dock-h: 80px;
+  --icon-size: 72px;
+  --label-color: #fff;
+  --shadow: 0 4px 24px rgba(0,0,0,.35);
+  --glass: rgba(255,255,255,.14);
+  --glass-border: rgba(255,255,255,.22);
+}
+
+html,body {
+  width:100%;height:100%;
+  overflow:hidden;
+  font-family:'Inter',sans-serif;
+  user-select:none;
+}
+
+/* ── DESKTOP ── */
+#desktop {
+  position:relative;
+  width:100vw;
+  height:100vh;
+  background:#d8d4cf;
+  overflow:hidden;
+  cursor:default;
+}
+
+/* Blurred figure background */
+#bg-figure {
+  /*
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  */
+}
+.figure-silhouette {
+  /*
+  width:min(520px,70vw);
+  height:min(680px,80vh);
+  background: radial-gradient(ellipse 60% 90% at 50% 45%,
+    rgba(80,70,65,.55) 0%,
+    rgba(80,70,65,.3) 40%,
+    transparent 80%);
+  border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+  filter: blur(2px);
+  position: relative;
+  */
+}
+/* Cap detail */
+.figure-silhouette::before {
+  /*
+  content:'';
+  position:absolute;
+  top:-18%;
+  left:15%;
+  width:70%;
+  height:35%;
+  background: rgba(80,70,65,.45);
+  border-radius: 60% 60% 10% 10%;
+  transform: rotate(-4deg);
+  filter: blur(4px);
+  */
+}
+
+/* ── ICONS LAYER ── */
+#icons-layer {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+/* Desktop icon */
+.d-icon {
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  pointer-events:all;
+  transform:translate(-50%,-50%);
+  transition: transform .15s cubic-bezier(.34,1.56,.64,1);
+  z-index:10;
+}
+.d-icon:hover { transform:translate(-50%,-50%) scale(1.12); z-index:20; }
+.d-icon:hover .icon-img { box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+.d-icon.selected .icon-img { filter: drop-shadow(0 0 4px rgba(14,104,255,.9)); }
+.d-icon.selected .icon-label { background: rgba(14,104,255,.85); border-radius: 4px; }
+
+.icon-img {
+  width: 58px;
+  height: 72px;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  background: transparent;
+  flex-shrink: 0;
+  transition: filter .2s, transform .1s;
+  position: relative;
+}
+.d-icon:hover .icon-img { filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)); }
+.d-icon.selected .icon-img svg .file-body { stroke: rgba(14,104,255,.9); stroke-width: 2; }
+.icon-img svg { width:100%; height:100%; overflow:visible; }
+
+.icon-label {
+  font-size:11px;
+  font-weight:500;
+  color:var(--label-color);
+  text-align:center;
+  max-width:90px;
+  line-height:1.25;
+  text-shadow: 0 1px 4px rgba(0,0,0,.7), 0 0 12px rgba(0,0,0,.4);
+  padding: 1px 4px;
+  letter-spacing:.01em;
+}
+
+/* ── MENUBAR ── */
+#menubar {
+  position:fixed;
+  top:0;left:0;right:0;
+  height:26px;
+  background: rgba(240,237,232,.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(0,0,0,.12);
+  display:flex;
+  align-items:center;
+  padding:0 16px;
+  z-index:1000;
+  font-size:13px;
+  gap:16px;
+}
+.menubar-apple { font-size:16px; opacity:.8; }
+.menubar-item {
+  font-size:13px;
+  color:#1a1a1a;
+  opacity:.85;
+  cursor:default;
+  font-weight:500;
+}
+.menubar-item.bold { font-weight:700; }
+.menubar-right {
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:12px;
+  opacity:.7;
+}
+#menubar-clock { font-size:12px; }
+
+/* ── DOCK ── */
+#dock-wrap {
+  position:fixed;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:1000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0;
+}
+#dock {
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  padding: 8px 14px;
+  background: rgba(255,255,255,.2);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.dock-item {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+  cursor:pointer;
+  transition: transform .15s cubic-bezier(.34,1.56,.64,1);
+}
+.dock-item:hover { transform:translateY(-16px) scale(1.35); z-index:10; }
+.dock-item:hover .dock-tooltip { opacity:1; transform:translateX(-50%) translateY(-4px); }
+.dock-icon {
+  width:52px;height:52px;
+  border-radius:13px;
+  overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+  position:relative;
+}
+.dock-icon img { width:100%;height:100%;object-fit:cover; }
+.dock-dot {
+  width:4px;height:4px;
+  background:rgba(0,0,0,.5);
+  border-radius:50%;
+  margin-top:3px;
+  opacity:0;
+  transition:opacity .2s;
+}
+.dock-item.open .dock-dot { opacity:1; }
+.dock-tooltip {
+  position:absolute;
+  bottom:calc(100% + 14px);
+  left:50%;
+  transform:translateX(-50%) translateY(4px);
+  background:rgba(30,30,30,.85);
+  backdrop-filter:blur(12px);
+  color:#fff;
+  font-size:12px;
+  font-weight:500;
+  padding:4px 10px;
+  border-radius:6px;
+  white-space:nowrap;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .15s, transform .15s;
+  letter-spacing:.02em;
+}
+.dock-separator {
+  width:1px;
+  height:44px;
+  background:rgba(255,255,255,.25);
+  margin:0 4px;
+  align-self:center;
+}
+
+/* ── WINDOW / MODAL ── */
+#modal-overlay {
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.35);
+  backdrop-filter:blur(4px);
+  z-index:500;
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+#modal-overlay.open { display:flex; }
+#modal {
+  background:rgba(245,242,238,.96);
+  backdrop-filter:blur(40px);
+  border-radius:14px;
+  box-shadow:0 32px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.3);
+  width:min(520px,90vw);
+  overflow:hidden;
+  animation: popIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn {
+  from { transform:scale(.85); opacity:0; }
+  to   { transform:scale(1);   opacity:1; }
+}
+.modal-titlebar {
+  background:rgba(220,215,208,.9);
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-bottom:1px solid rgba(0,0,0,.08);
+}
+.modal-btn {
+  width:13px;height:13px;border-radius:50%;cursor:pointer;
+  flex-shrink:0;
+  transition:filter .1s;
+}
+.modal-btn:hover { filter:brightness(1.2); }
+.modal-btn.close { background:#ff5f57; }
+.modal-btn.min   { background:#febc2e; }
+.modal-btn.max   { background:#28c840; }
+.modal-title-text {
+  flex:1;text-align:center;
+  font-size:13px;font-weight:600;
+  color:#444;
+  letter-spacing:.01em;
+}
+.modal-body {
+  padding:24px;
+}
+.modal-thumb {
+  width:100%;
+  aspect-ratio:16/9;
+  background:#ccc;
+  border-radius:8px;
+  margin-bottom:18px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:64px;
+}
+.modal-thumb-bg {
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:64px;
+}
+.modal-project-title {
+  font-size:20px;font-weight:700;
+  color:#1a1a1a;
+  margin-bottom:6px;
+}
+.modal-project-type {
+  font-size:12px;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:#888;
+  margin-bottom:14px;
+}
+.modal-desc {
+  font-size:14px;font-weight:300;
+  line-height:1.7;
+  color:#444;
+  margin-bottom:20px;
+}
+.modal-tags {
+  display:flex;flex-wrap:wrap;gap:6px;
+  margin-bottom:20px;
+}
+.modal-tag {
+  font-size:11px;font-weight:500;
+  background:rgba(0,0,0,.07);
+  color:#555;
+  padding:3px 10px;border-radius:20px;
+}
+.modal-open-btn {
+  display:inline-flex;align-items:center;gap:6px;
+  background:#1a1a1a;color:#fff;
+  font-size:13px;font-weight:500;
+  padding:10px 20px;border-radius:8px;
+  text-decoration:none;
+  cursor:pointer;
+  transition:background .2s, transform .1s;
+  border:none;
+  font-family:'Inter',sans-serif;
+}
+.modal-open-btn:hover { background:#333; transform:translateY(-1px); }
+
+/* ── CONTEXT MENU ── */
+#ctx-menu {
+  position:fixed;
+  background:rgba(245,242,238,.95);
+  backdrop-filter:blur(30px);
+  border:1px solid rgba(0,0,0,.12);
+  border-radius:10px;
+  padding:5px;
+  box-shadow:0 8px 32px rgba(0,0,0,.25);
+  z-index:600;
+  display:none;
+  min-width:180px;
+}
+.ctx-item {
+  padding:6px 14px;
+  font-size:13px;
+  color:#1a1a1a;
+  border-radius:6px;
+  cursor:default;
+}
+.ctx-item:hover { background:rgba(14,104,255,.85); color:#fff; }
+.ctx-sep { height:1px;background:rgba(0,0,0,.1);margin:4px 0; }
+
+/* Wallpaper texture */
+#desktop::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+}
+
+/* Selected area */
+#selection-rect {
+  position:fixed;
+  border:1px solid rgba(14,104,255,.6);
+  background:rgba(14,104,255,.12);
+  pointer-events:none;
+  display:none;
+  z-index:50;
+}
+</style>
+</head>
+<body>
+
+<!-- Menu Bar -->
+<div id="menubar">
+  <span class="menubar-apple">&#63743;</span>
+  <span class="menubar-item bold" id="active-app">Finder</span>
+  <span class="menubar-item">Archivo</span>
+  <span class="menubar-item">Editar</span>
+  <span class="menubar-item">Vista</span>
+  <span class="menubar-item">Ir</span>
+  <span class="menubar-item">Ventana</span>
+  <div class="menubar-right">
+    <span>🔋 100%</span>
+    <span>📶</span>
+    <span id="menubar-clock"></span>
+  </div>
+</div>
+
+<!-- Desktop -->
+<div id="desktop" oncontextmenu="showCtxMenu(event)">
+  <!-- Background figure -->
+  <div id="bg-figure">
+    <div class="figure-silhouette"></div>
+  </div>
+  <!-- Icons -->
+  <div id="icons-layer"></div>
+</div>
+
+<!-- Selection rect -->
+<div id="selection-rect"></div>
+
+<!-- Context Menu -->
+<div id="ctx-menu">
+  <div class="ctx-item" onclick="sortIcons()">Ordenar por nombre</div>
+  <div class="ctx-item" onclick="randomizeIcons()">Reorganizar</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="closeCtxMenu()">Obtener información</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="closeCtxMenu()">Cambiar fondo de escritorio…</div>
+</div>
+
+<!-- Modal -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal">
+    <div class="modal-titlebar">
+      <div class="modal-btn close" onclick="closeModal()"></div>
+      <div class="modal-btn min"></div>
+      <div class="modal-btn max"></div>
+      <div class="modal-title-text" id="modal-title-text">Proyecto</div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Dock -->
+<div id="dock-wrap">
+  <div id="dock" id="dock"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA  ← edita aquí tu información
+══════════════════════════════════════════ */
+const OWNER = {
+  name: 'Tu Nombre',
+  role: 'Diseñador / Creador',
+};
+
+// Proyectos del escritorio
+// x,y en % del viewport (0-100). Puedes ajustar posiciones.
+const PROJECTS = [
+  {
+    id:'p1', label:'RAMÓWKA', emoji:'🖼️',
+    color:'#c8b8a2', text:'#1a1a1a',
+    type:'Identidad visual', year:'2024',
+    desc:'Proyecto de identidad visual para un programa de entretenimiento. Desarrollo de logotipo, paleta de color y sistema de aplicaciones.',
+    tags:['Branding','Identidad','Motion'],
+    url:'#',
+    x:22, y:38,
+  },
+  {
+    id:'p2', label:'LOVE SONG\nSTAGE VISUALS', emoji:'🌀',
+    color:'#1a1a1a', text:'#fff',
+    type:'Dirección creativa', year:'2024',
+    desc:'Visuales en vivo para la gira musical. Sistema generativo de texturas e imágenes proyectadas durante las actuaciones.',
+    tags:['Stage Design','Motion Graphics','AE'],
+    url:'#',
+    x:36, y:28,
+  },
+  {
+    id:'p3', label:'EFEMMERA', emoji:'💿',
+    color:'#1c6b9e', text:'#fff',
+    type:'Portada de álbum', year:'2024',
+    desc:'Arte de portada para el álbum debut. Exploración de texturas análogas y composición tipográfica experimental.',
+    tags:['Album Art','Fotografía','Tipografía'],
+    url:'#',
+    x:62, y:18,
+  },
+  {
+    id:'p4', label:'KAJECIK', emoji:'🔵',
+    color:'#2a4a7f', text:'#fff',
+    type:'Diseño editorial', year:'2023',
+    desc:'Publicación independiente de edición limitada. Diseño, maquetación e impresión en risografía.',
+    tags:['Editorial','Risografía','Print'],
+    url:'#',
+    x:76, y:22,
+  },
+  {
+    id:'p5', label:'SZEPT', emoji:'🎤',
+    color:'#8b3a52', text:'#fff',
+    type:'Single artwork', year:'2024',
+    desc:'Dirección de arte para el single. Sesión fotográfica y retoque artístico con estética de película expirada.',
+    tags:['Fotografía','Art Direction','Retoque'],
+    url:'#',
+    x:28, y:48,
+  },
+  {
+    id:'p6', label:'RYK', emoji:'🍾',
+    color:'#2c2c2c', text:'#e8d5a0',
+    type:'Packaging', year:'2024',
+    desc:'Diseño de etiqueta para botella de vino edición limitada. Ilustración hecha a mano, impresión en relieve dorado.',
+    tags:['Packaging','Ilustración','Print'],
+    url:'#',
+    x:44, y:38,
+  },
+  {
+    id:'p7', label:'PRIMER SWAG\nEN POLONIA', emoji:'👑',
+    color:'#d4609a', text:'#fff',
+    type:'Campaña visual', year:'2023',
+    desc:'Campaña completa para el lanzamiento del primer álbum de rap polaco mainstream. Cartelería, redes y press kit.',
+    tags:['Campaña','Cartelería','Social Media'],
+    url:'#',
+    x:56, y:32,
+  },
+  {
+    id:'p8', label:'WTF', emoji:'🌆',
+    color:'#7a4a3a', text:'#fff',
+    type:'Video / Fotografía', year:'2023',
+    desc:'Dirección artística del videoclip. Locaciones urbanas, paleta cinematográfica y edición non-linear.',
+    tags:['Video','Fotografía','Color'],
+    url:'#',
+    x:72, y:38,
+  },
+  {
+    id:'p9', label:'MAFIA VINYL', emoji:'💽',
+    color:'#1a1a1a', text:'#e8c060',
+    type:'Edición de vinilo', year:'2023',
+    desc:'Diseño de portada, funda interior y etiquetas para edición especial en vinilo de 180g con inserción impresa.',
+    tags:['Vinyl','Editorial','Ilustración'],
+    url:'#',
+    x:46, y:52,
+  },
+  {
+    id:'p10', label:'WINE BOTTLE\nLABEL', emoji:'🍷',
+    color:'#7a2020', text:'#f5e6d0',
+    type:'Packaging', year:'2024',
+    desc:'Etiqueta para vino de autor. Tipografía personalizada y técnica de litografía tradicional adaptada a offset.',
+    tags:['Packaging','Tipografía','Print'],
+    url:'#',
+    x:46, y:66,
+  },
+  {
+    id:'p11', label:'ALBOALBO', emoji:'🎸',
+    color:'#e87040', text:'#fff',
+    type:'Identidad de banda', year:'2023',
+    desc:'Sistema de identidad visual para la banda de rock alternativo. Logo, merch, y guías de estilo para redes.',
+    tags:['Branding','Rock','Merch'],
+    url:'#',
+    x:48, y:78,
+  },
+  {
+    id:'p12', label:'COLLAGE\nANIMATIONS', emoji:'🎬',
+    color:'#c84a4a', text:'#fff',
+    type:'Motion design', year:'2024',
+    desc:'Serie de animaciones de collage digital para redes sociales. Mezcla de archivo fotográfico vintage y motion contemporáneo.',
+    tags:['Motion','Collage','After Effects'],
+    url:'#',
+    x:68, y:55,
+  },
+  {
+    id:'p13', label:'SOLAR × BIAŁAS', emoji:'☀️',
+    color:'#b8781a', text:'#fff',
+    type:'Colaboración', year:'2023',
+    desc:'Arte para la colaboración entre dos artistas. Concepto solar/oscuridad, dualidad visual resuelta en un sistema gráfico único.',
+    tags:['Colaboración','Art Direction','Rap'],
+    url:'#',
+    x:82, y:42,
+  },
+  {
+    id:'p14', label:'INTERLUDIUM', emoji:'🎭',
+    color:'#3a1a4a', text:'#c8a0e8',
+    type:'Teatro / Evento', year:'2023',
+    desc:'Diseño de cartelería y programa para obra de teatro contemporáneo. Tipografía experimental y fotografía de escena.',
+    tags:['Teatro','Cartelería','Evento'],
+    url:'#',
+    x:88, y:32,
+  },
+  {
+    id:'p15', label:'TRASA PO\nKOŃCU ŚWIATA', emoji:'🗺️',
+    color:'#2a5a3a', text:'#a0d8b0',
+    type:'Gira musical', year:'2024',
+    desc:'Dirección creativa completa de la gira: poster, merchandise, visuales de escenario y campaña digital.',
+    tags:['Gira','Poster','Branding'],
+    url:'#',
+    x:88, y:48,
+  },
+  {
+    id:'p16', label:'TRASA KOŃCA\nŚWIATA', emoji:'🌍',
+    color:'#3a5a7a', text:'#fff',
+    type:'Gira / Tour design', year:'2024',
+    desc:'Sistema visual de la gira internacional. Adaptaciones culturales del sistema gráfico para 8 países.',
+    tags:['Tour','Internacional','Adaptación'],
+    url:'#',
+    x:62, y:46,
+  },
+  {
+    id:'p17', label:'MERCH', emoji:'👕',
+    color:'#dbd5ca', text:'#1a1a1a',
+    type:'Merchandising', year:'2024',
+    desc:'Colección de merchandise de edición limitada: camisetas, tote bags, gorras y accesorios con diseños exclusivos.',
+    tags:['Merch','Streetwear','Edición limitada'],
+    url:'#',
+    x:60, y:62,
+  },
+  {
+    id:'p18', label:'RYK × SEXED', emoji:'🤝',
+    color:'#d43030', text:'#fff',
+    type:'Colaboración', year:'2024',
+    desc:'Proyecto colaborativo entre artistas. Drop conjunto de merch y campaña de lanzamiento integrada.',
+    tags:['Colaboración','Drop','Campaña'],
+    url:'#',
+    x:68, y:72,
+  },
+  {
+    id:'p19', label:'NEWONCE', emoji:'📻',
+    color:'#e82020', text:'#fff',
+    type:'Media / Radio', year:'2023',
+    desc:'Piezas visuales para el medio de comunicación cultural. Motion graphics para emisiones y contenido digital.',
+    tags:['Media','Motion','Digital'],
+    url:'#',
+    x:78, y:66,
+  },
+  {
+    id:'p20', label:'FANTASMAGORIE', emoji:'🌙',
+    color:'#1a0a3a', text:'#c8b0f8',
+    type:'Proyecto experimental', year:'2023',
+    desc:'Instalación visual e interactiva presentada en festival de arte digital. Proyección generativa y sonido.',
+    tags:['Instalación','Experimental','Festival'],
+    url:'#',
+    x:54, y:72,
+  },
+  {
+    id:'p21', label:'WSZYSCY\nJESTEŚMY\nKACPERCZYK', emoji:'🎪',
+    color:'#1a1a1a', text:'#fff',
+    type:'Gira', year:'2024',
+    desc:'Identidad visual completa para la gira más grande del artista: 40 ciudades, 80.000 espectadores.',
+    tags:['Gira','Escala','Identidad'],
+    url:'#',
+    x:18, y:55,
+  },
+  {
+    id:'p22', label:'KACPERCZYK\n2024', emoji:'📸',
+    color:'#2a2a4a', text:'#a0b0e8',
+    type:'Campaña anual', year:'2024',
+    desc:'Campaña de comunicación anual del artista. Fotografía, estilo y dirección creativa de todas las apariciones.',
+    tags:['Campaña','Fotografía','Art Direction'],
+    url:'#',
+    x:24, y:67,
+  },
+  {
+    id:'p23', label:'TO NIE POP', emoji:'🎶',
+    color:'#4a6a2a', text:'#d0e8a0',
+    type:'Álbum', year:'2023',
+    desc:'Arte y dirección creativa del álbum. Concepto que desafía las convenciones del pop a través del diseño.',
+    tags:['Álbum','Concepto','Dirección'],
+    url:'#',
+    x:32, y:60,
+  },
+  {
+    id:'p24', label:'SBM FF24', emoji:'🏆',
+    color:'#007acc', text:'#fff',
+    type:'Festival', year:'2024',
+    desc:'Diseño de identidad para el festival anual de hip-hop. Sistema modular aplicable a toda la comunicación del evento.',
+    tags:['Festival','Hip-hop','Sistema'],
+    url:'#',
+    x:92, y:58,
+  },
+  {
+    id:'p25', label:'CHANEL', emoji:'💫',
+    color:'#1a1a1a', text:'#fff',
+    type:'Colaboración de lujo', year:'2024',
+    desc:'Proyecto de colaboración con la marca de lujo. Adaptación del lenguaje visual de alta moda al contexto del artista.',
+    tags:['Lujo','Colaboración','Fashion'],
+    url:'#',
+    x:88, y:72,
+  },
+  {
+    id:'p26', label:'I NIE\nPUSZCZĘ', emoji:'🦅',
+    color:'#7a2a2a', text:'#fff',
+    type:'Single', year:'2023',
+    desc:'Arte, videoclip y campaña para el single emocional más escuchado del año. Fotografía de retrato íntima.',
+    tags:['Single','Retrato','Emoción'],
+    url:'#',
+    x:18, y:42,
+  },
+  {
+    id:'p27', label:'NIHILTA', emoji:'🌀',
+    color:'#3a3a5a', text:'#c0c0e8',
+    type:'Proyecto artístico', year:'2023',
+    desc:'Serie fotográfica y audiovisual sobre el nihilismo generacional. Presentada en galería independiente.',
+    tags:['Arte','Galería','Fotografía'],
+    url:'#',
+    x:30, y:36,
+  },
+];
+
+// Dock apps
+const DOCK_APPS = [
+  { name:'Github', emoji:'🎬', color:'#00005f', text:'#9999ff', open:true },
+  { name:'Link',     emoji:'🖼️',  color:'#001e36', text:'#31a8ff', open:true },
+  { name:'Illustrator',  emoji:'✏️',  color:'#300900', text:'#ff9a00', open:false },
+  { name:'Advertencia',  emoji:'⚠️',  color:'#fff5d6', text:'#f5a623', open:false },
+  { name:'Notas',        emoji:'📝',  color:'#fef9c0', text:'#1a1a1a', open:false },
+  { name:'Papelera',     emoji:'🗑️',  color:'#e0ddd8', text:'#555',    open:false },
+];
+
+/* ══════════════════════════════════════════
+   FILE ICON GENERATOR
+══════════════════════════════════════════ */
+function getExt(type) {
+  const map = {
+    'Identidad visual': 'AI',   'Identidad de banda': 'AI',
+    'Dirección creativa': 'AEP','Dirección artística': 'AEP',
+    'Portada de álbum': 'PSD',  'Single artwork': 'PSD',
+    'Diseño editorial': 'INDD', 'Edición de vinilo': 'INDD',
+    'Packaging': 'AI',          'Wine Bottle': 'AI',
+    'Campaña visual': 'PDF',    'Campaña anual': 'PDF',
+    'Video / Fotografía': 'MP4','Motion design': 'MP4',
+    'Instalación': 'MOV',       'Proyecto experimental': 'MOV',
+    'Colaboración': 'PDF',      'Teatro / Evento': 'PDF',
+    'Gira musical': 'PDF',      'Gira': 'PDF',
+    'Álbum': 'PSD',             'Single': 'PSD',
+    'Merchandising': 'AI',      'M&A / Due diligence': 'PDF',
+    'Media / Radio': 'MP4',     'Festival': 'INDD',
+    'Consultoría': 'PDF',       'Fotografía': 'RAW',
+    'Proyecto artístico': 'PSD',
+  };
+  for (const key of Object.keys(map)) {
+    if (type && type.includes(key.split(' ')[0])) return map[key];
+  }
+  return 'FILE';
+}
+
+// Extension color palette
+const EXT_COLORS = {
+  AI:   { bg:'#FF9A00', text:'#fff', badge:'#cc7a00' },
+  PSD:  { bg:'#31A8FF', text:'#fff', badge:'#1a7abf' },
+  AEP:  { bg:'#9999FF', text:'#fff', badge:'#6666cc' },
+  INDD: { bg:'#FF3366', text:'#fff', badge:'#cc1a44' },
+  PDF:  { bg:'#FF4136', text:'#fff', badge:'#cc1a00' },
+  MP4:  { bg:'#2ECC40', text:'#fff', badge:'#1a9929' },
+  MOV:  { bg:'#7B68EE', text:'#fff', badge:'#5a4dcc' },
+  RAW:  { bg:'#555',    text:'#fff', badge:'#333' },
+  FILE: { bg:'#888',    text:'#fff', badge:'#666' },
+};
+
+function makeFileIcon(ext, accentColor) {
+  // Use accent color from project if provided, else use ext palette
+  const palette = EXT_COLORS[ext] || EXT_COLORS.FILE;
+  const bg    = accentColor || palette.bg;
+  const badge = palette.badge;
+  const tw    = ext.length > 3 ? 7.5 : ext.length === 3 ? 8 : 9;
+
+  // Shadow filter id (unique per call)
+  const fid = 'fs' + Math.random().toString(36).slice(2,7);
+
+  return `<svg viewBox="0 0 58 72" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="${fid}" x="-10%" y="-5%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="rgba(0,0,0,0.3)"/>
+      </filter>
+      <clipPath id="c${fid}">
+        <path d="M4,0 L42,0 L58,16 L58,68 Q58,72 54,72 L4,72 Q0,72 0,68 L0,4 Q0,0 4,0 Z"/>
+      </clipPath>
+    </defs>
+    <!-- Paper body -->
+    <path class="file-body"
+      d="M4,0 L42,0 L58,16 L58,68 Q58,72 54,72 L4,72 Q0,72 0,68 L0,4 Q0,0 4,0 Z"
+      fill="#f0ede8" filter="url(#${fid})"/>
+    <!-- Lines (paper feel) -->
+    <line x1="10" y1="28" x2="48" y2="28" stroke="#d8d4ce" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="10" y1="35" x2="44" y2="35" stroke="#d8d4ce" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="10" y1="42" x2="40" y2="42" stroke="#d8d4ce" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Dog-ear fold -->
+    <path d="M42,0 L42,12 Q42,16 46,16 L58,16 Z" fill="#c8c4be"/>
+    <!-- Fold shadow line -->
+    <path d="M42,0 L42,13 Q42,16 45,16 L58,16" fill="none" stroke="#aaa8a2" stroke-width=".5"/>
+    <!-- Colored bottom badge -->
+    <rect x="0" y="50" width="58" height="22" rx="0" ry="0"
+      clip-path="url(#c${fid})" fill="${bg}"/>
+    <!-- Extension text -->
+    <text x="29" y="65"
+      font-family="'Inter',system-ui,sans-serif"
+      font-weight="700"
+      font-size="${tw}"
+      fill="white"
+      text-anchor="middle"
+      letter-spacing="0.5"
+      opacity="0.95">${ext}</text>
+  </svg>`;
+}
+
+/* ══════════════════════════════════════════
+   RENDER ICONS
+══════════════════════════════════════════ */
+const layer = document.getElementById('icons-layer');
+
+PROJECTS.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'd-icon';
+  el.id = 'icon-' + p.id;
+  el.style.left = p.x + '%';
+  el.style.top  = p.y + '%';
+
+  const ext = getExt(p.type);
+  el.innerHTML = `
+    <div class="icon-img">${makeFileIcon(ext, EXT_COLORS[ext]?.bg)}</div>
+    <div class="icon-label">${p.label}</div>
+  `;
+
+  el.addEventListener('click', (e) => { e.stopPropagation(); selectIcon(el, p); });
+  el.addEventListener('dblclick', (e) => { e.stopPropagation(); openProject(p); });
+  layer.appendChild(el);
+
+  // Make draggable
+  makeDraggable(el);
+});
+
+/* ══════════════════════════════════════════
+   RENDER DOCK
+══════════════════════════════════════════ */
+const dock = document.getElementById('dock');
+DOCK_APPS.forEach((app, i) => {
+  if (i === DOCK_APPS.length - 1) {
+    const sep = document.createElement('div');
+    sep.className = 'dock-separator';
+    dock.appendChild(sep);
+  }
+  const item = document.createElement('div');
+  item.className = 'dock-item' + (app.open ? ' open' : '');
+  item.innerHTML = `
+    <div class="dock-tooltip">${app.name}</div>
+    <div class="dock-icon" style="background:${app.color};color:${app.text};">${app.emoji}</div>
+    <div class="dock-dot"></div>
+  `;
+  item.addEventListener('click', () => {
+    item.classList.toggle('open');
+    bounceIcon(item);
+  });
+  dock.appendChild(item);
+});
+
+/* ══════════════════════════════════════════
+   DRAG
+══════════════════════════════════════════ */
+function makeDraggable(el) {
+  let dragging = false, startX, startY, origX, origY;
+
+  el.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    dragging = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    origX = parseFloat(el.style.left);
+    origY = parseFloat(el.style.top);
+    el.style.zIndex = 30;
+
+    const onMove = e => {
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) + Math.abs(dy) > 4) dragging = true;
+      if (dragging) {
+        el.style.left = (origX + dx / window.innerWidth * 100) + '%';
+        el.style.top  = (origY + dy / window.innerHeight * 100) + '%';
+        el.style.transform = 'translate(-50%,-50%) scale(1.08)';
+      }
+    };
+    const onUp = () => {
+      el.style.zIndex = 10;
+      el.style.transform = 'translate(-50%,-50%)';
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+
+/* ══════════════════════════════════════════
+   SELECT / DESELECT
+══════════════════════════════════════════ */
+let selectedIcon = null;
+
+function selectIcon(el, p) {
+  if (selectedIcon) selectedIcon.classList.remove('selected');
+  selectedIcon = el;
+  el.classList.add('selected');
+  document.getElementById('active-app').textContent = p.label.replace('\n',' ');
+}
+
+document.getElementById('desktop').addEventListener('click', () => {
+  if (selectedIcon) { selectedIcon.classList.remove('selected'); selectedIcon = null; }
+  document.getElementById('active-app').textContent = 'Finder';
+  closeCtxMenu();
+});
+
+/* ══════════════════════════════════════════
+   MODAL / PROJECT DETAIL
+══════════════════════════════════════════ */
+function openProject(p) {
+  document.getElementById('modal-title-text').textContent = p.label.replace('\n',' ');
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-thumb">
+      <div class="modal-thumb-bg" style="background:${p.color};color:${p.text};">${p.emoji}</div>
+    </div>
+    <div class="modal-project-type">${p.type} · ${p.year}</div>
+    <div class="modal-project-title">${p.label.replace('\n',' ')}</div>
+    <div class="modal-desc">${p.desc}</div>
+    <div class="modal-tags">${p.tags.map(t=>`<span class="modal-tag">${t}</span>`).join('')}</div>
+    <button class="modal-open-btn" onclick="window.open('${p.url}','_blank')">
+      Ver proyecto ↗
+    </button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+/* ══════════════════════════════════════════
+   CONTEXT MENU
+══════════════════════════════════════════ */
+function showCtxMenu(e) {
+  e.preventDefault();
+  const m = document.getElementById('ctx-menu');
+  m.style.display = 'block';
+  m.style.left = e.clientX + 'px';
+  m.style.top  = e.clientY + 'px';
+}
+function closeCtxMenu() {
+  document.getElementById('ctx-menu').style.display = 'none';
+}
+document.addEventListener('click', closeCtxMenu);
+
+/* ══════════════════════════════════════════
+   CLOCK
+══════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const days = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  document.getElementById('menubar-clock').textContent =
+    `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}  ${h}:${m}`;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+/* ══════════════════════════════════════════
+   DOCK BOUNCE
+══════════════════════════════════════════ */
+function bounceIcon(el) {
+  el.style.animation = 'bounce .4s cubic-bezier(.36,.07,.19,.97)';
+  el.addEventListener('animationend', () => el.style.animation = '', { once: true });
+}
+
+const bounceStyle = document.createElement('style');
+bounceStyle.textContent = `
+  @keyframes bounce {
+    0%,100%{transform:translateY(0)}
+    30%{transform:translateY(-24px)}
+    60%{transform:translateY(-10px)}
+  }
+`;
+document.head.appendChild(bounceStyle);
+
+/* ══════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════ */
+function sortIcons() {
+  const icons = document.querySelectorAll('.d-icon');
+  const sorted = [...icons].sort((a,b) => {
+    return a.querySelector('.icon-label').textContent
+      .localeCompare(b.querySelector('.icon-label').textContent);
+  });
+  let col = 8, row = 15;
+  sorted.forEach(el => {
+    el.style.left = col + '%';
+    el.style.top  = row + '%';
+    row += 12;
+    if (row > 80) { row = 15; col += 12; }
+  });
+  closeCtxMenu();
+}
+
+function randomizeIcons() {
+  document.querySelectorAll('.d-icon').forEach(el => {
+    el.style.left = (10 + Math.random() * 80) + '%';
+    el.style.top  = (12 + Math.random() * 72) + '%';
+  });
+  closeCtxMenu();
+}
+
+// Touch support (mobile drag)
+document.querySelectorAll('.d-icon').forEach(el => {
+  el.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    const origX = parseFloat(el.style.left);
+    const origY = parseFloat(el.style.top);
+    const sx = t.clientX, sy = t.clientY;
+    const onMove = e => {
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      el.style.left = (origX + dx/window.innerWidth*100) + '%';
+      el.style.top  = (origY + dy/window.innerHeight*100) + '%';
+    };
+    document.addEventListener('touchmove', onMove, { passive: true });
+    document.addEventListener('touchend', () =>
+      document.removeEventListener('touchmove', onMove), { once: true });
+  }, { passive: true });
+});
+</script>
+</body>
+</html>
